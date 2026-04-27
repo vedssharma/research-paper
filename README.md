@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Paper Companion
 
-## Getting Started
+An AI-powered research paper companion. Paste an arxiv or Hugging Face link — or upload a PDF — and get an interactive breakdown of the paper instantly.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Flashcards** — key terms and definitions with flip animation
+- **Mind Map** — interactive graph of concepts and their relationships
+- **First Principles** — core ideas explained from scratch with analogies, then connected back to the paper
+- **Figure Explainers** — AI descriptions of each figure's purpose and significance, with the actual figure images for arxiv papers
+- **Overview** — TL;DR summary and key contributions
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Get an Anthropic API key from [console.anthropic.com](https://console.anthropic.com)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. Clone the repo and install dependencies:
+   ```bash
+   npm install
+   ```
 
-## Learn More
+3. Create `.env.local`:
+   ```
+   ANTHROPIC_API_KEY=sk-ant-...
+   NEXT_PUBLIC_BASE_URL=http://localhost:3000
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+4. Start the dev server:
+   ```bash
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+5. Open [http://localhost:3000](http://localhost:3000)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Usage
 
-## Deploy on Vercel
+**From a URL:** paste an `arxiv.org/abs/...` or `huggingface.co/papers/...` link and click **Analyze Paper**. The app fetches the PDF directly — no download needed.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**From a file:** switch to the Upload tab and drag-and-drop or select a PDF.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Analysis takes 20–60 seconds depending on paper length. Results are cached for the session so revisiting the same paper is instant.
+
+## How it works
+
+1. The PDF is fetched (or uploaded) and parsed into plain text, capped at 40k characters
+2. The text is sent to `claude-sonnet-4-6`, which returns a structured JSON object covering all five sections
+3. For arxiv papers, figure images are scraped from the arxiv HTML version and merged into the figures list
+4. The result is cached server-side and rendered as an interactive dashboard
+
+## Stack
+
+- [Next.js 16](https://nextjs.org) (App Router)
+- [Anthropic SDK](https://github.com/anthropic-ai/anthropic-sdk-python) — `claude-sonnet-4-6`
+- [@xyflow/react](https://reactflow.dev) — mind map
+- [shadcn/ui](https://ui.shadcn.com) — UI components
+- [pdf-parse](https://www.npmjs.com/package/pdf-parse) — PDF text extraction

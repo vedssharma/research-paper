@@ -1,7 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: ["pdf-parse"],
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "arxiv.org" },
+      { protocol: "https", hostname: "ar5iv.labs.arxiv.org" },
+    ],
+  },
 };
 
 export default nextConfig;
